@@ -23,10 +23,11 @@ New requirements from the issues:
 - Bot process management (#32, #47): partly addressed in Oct 2026 (Discord log channel gone, LazyAnnouncer, listener heartbeat); the Redis mutex in `check_connection_to_messaging` and `do_in_loop` (20 s timeout vs 10 s mutex) remain.
 - Not schema: mirror the hunt site (#46); old "stuff to fix" Google Docs from 2015/2018/2020/2021 (#53) are a possible further requirements source.
 
-## Proposed GitHub updates (none done; each needs the user's OK)
+## Proposed GitHub updates (each needs the user's OK)
 
-Each fix is on `claude-2026-nov`; the user merges to master. Closing comments should name the commit.
-- Close as done (2026-11-16/17 work): #99, #49, #96 (solve notifications); #102, #41, #100, #98, #97, #73, #34, #88, #93, #69, #67, #40 (quick fixes); #103 (tag filters; or keep open for a status field).
+The user merged the 2026-11 work to master and deployed it to staging (2026-12-02).
+- **Closed as completed 2026-12-02** (with the user's OK): #99, #96, #49, #73, #88, #40.
+- Still open, pending: #102, #41, #100, #98 (done, but not yet seen working on a live Discord server); #34 (collapse-all suggestion not done); #103 (tag-based; a status field is redesign); #93 ("unlocked" vs "open" not distinguished); #69, #67 (done in a way that may not match what the filer meant).
 - Close as done earlier: #33 (Discord log channel removed, 2026-10); #94 (Procfile.dev `--no-restart-on-command-exit`); #23 (done per Zahariel, 2024).
 - Close as obsolete: #16 (README rewritten), #26 (README and dashboard give the invite link); probably #28, #68, #70 (per-puzzle voice channels off).
 - PRs: #97 and #95, superseded by the fixes above (credit dgulotta); #81 keep as reference or close pointing at #101.
