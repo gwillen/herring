@@ -28,7 +28,8 @@ New requirements from the issues:
 The user merged the 2026-11 work to master and deployed it to staging (2026-12-02).
 - **Closed as completed 2026-12-02** (with the user's OK): #99, #96, #49, #73, #88, #40; then #93 (user: "unlocked" = total), #33, #94, #23; PRs #95 and #97 closed with "Done in <sha>" comments.
 - User tested on staging (2026-12-02): #102, #41, #100 work (not closed yet: user didn't say to). #98 had a bug (blank links stored as NULL), fixed in the next commit; needs a retest.
-- #34: user asked for expand all / collapse all (added 2026-12-02). #67: user will adjust compact mode later; column headings now stay visible. #103, #69: left alone for now.
+- Closed 2026-12-02 after the user's staging test: #102, #41, #100.
+- #34: expand all / collapse all added 2026-12-02; issue stays open for marking rounds "not important" so they collapse by default for everyone (who may mark them is undecided: anyone, admins, puzzle czars). See roadmap.md. #67: user will adjust compact mode later; column headings now stay visible. #103, #69: left alone for now.
 - Close as done earlier: #33 (Discord log channel removed, 2026-10); #94 (Procfile.dev `--no-restart-on-command-exit`); #23 (done per Zahariel, 2024).
 - Close as obsolete: #16 (README rewritten), #26 (README and dashboard give the invite link); probably #28, #68, #70 (per-puzzle voice channels off).
 - PRs: #97 and #95, superseded by the fixes above (credit dgulotta); #81 keep as reference or close pointing at #101.

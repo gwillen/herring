@@ -133,4 +133,6 @@ Implications for the replacement (plan/apply design above): identify channels by
 
 - (User, 2026-11-16) Add `Puzzle.solved_at` (when the answer was set; cleared with it). The solve popup currently orders solves by when each tab noticed them (10 s polls, ~1 min in throttled background tabs); `solved_at` would order them properly and allow "solved N min ago" and solve stats.
 
+- (User, 2026-12-02, #34) Let someone (anyone, admins, or puzzle czars: undecided) mark a round "not important", so it starts collapsed for everyone. Per-browser expand/collapse already exists.
+
 Notes for revision: a Hunt model (owning its Discord guild ID, Drive folder, template sheet, active flag) would replace `HUNT_ID`/`DISCORD_GUILD` env config and fits multi-server. Discord channel/category IDs are globally unique snowflakes, so per-server scoping doesn't affect ID-based lookup, but bot commands need to resolve "which hunt" from the guild a command came from (DMs → primary hunt).
