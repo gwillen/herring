@@ -13,6 +13,13 @@ optional = {
     'null': True
 }
 
+# For optional text: blank is '', never NULL. With null=True, Django's forms (the admin)
+# save a blank field as NULL, which then shows up as None/null everywhere that reads it.
+optional_text = {
+    'blank': True,
+    'default': '',
+}
+
 
 # A mixin class which adds a to_json method to a model
 class JSONMixin(object):
@@ -47,7 +54,7 @@ class Round(models.Model,JSONMixin):
     hunt_id = models.IntegerField(default=default_hunt_id)  # which hunt is this for? Will turn into a foreign key later.
     number = models.IntegerField(default=1)
     name = models.CharField(max_length=200)
-    hunt_url = models.CharField(max_length=1000, default='', **optional)
+    hunt_url = models.CharField(max_length=1000, **optional_text)
     discord_categories = models.CharField(max_length=1000, editable=False, **optional)
 
     def __str__(self):
@@ -70,12 +77,12 @@ class Puzzle(models.Model,JSONMixin):
         db_index=True
     )
     number = models.IntegerField(**optional)
-    answer = models.CharField(max_length=200, default='', **optional)
-    note = models.CharField(max_length=200, default='', **optional)
-    tags = models.CharField(max_length=200, default='', **optional)
+    answer = models.CharField(max_length=200, **optional_text)
+    note = models.CharField(max_length=200, **optional_text)
+    tags = models.CharField(max_length=200, **optional_text)
     is_meta = models.BooleanField(default=False)
     sheet_id = models.CharField(max_length=1000, default=None, unique=True, db_index=True, null=True)
-    hunt_url = models.CharField(max_length=1000, default='', **optional)
+    hunt_url = models.CharField(max_length=1000, **optional_text)
 
     last_active = models.DateTimeField(auto_now_add=True, editable=False)
     channel_count = models.PositiveIntegerField(default=0, editable=False)

@@ -15,6 +15,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from herring.celery import app as celery_app
 from puzzles import discordbot, redis_state
 from .helpers import make_puzzle, make_round, make_user, set_site_settings
+from puzzles.models import Puzzle
 
 
 class CeleryTests(TestCase):
@@ -263,3 +264,11 @@ class PuzzleLinkTests(TestCase):
             puzzle.note = 'unrelated'
             puzzle.save()
         update.delay.assert_called_once_with(puzzle.slug, '', 'http://new')
+
+    def test_admin_saves_a_blank_link_as_empty_not_null(self):
+        from django.forms import modelform_factory
+        form = modelform_factory(Puzzle, fields=['name', 'parent', 'hunt_url', 'answer', 'note', 'tags'])(
+            {'name': 'From the admin', 'parent': make_round().id})
+        puzzle = form.save()
+        self.assertEqual((puzzle.hunt_url, puzzle.answer, puzzle.note, puzzle.tags), ('', '', '', ''))
+        self.assertTrue(discordbot._build_topic(puzzle).endswith('Puzzle: '))

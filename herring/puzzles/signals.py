@@ -17,14 +17,19 @@ def before_puzzle_save(sender, instance, **kwargs):
         if instance.answer != instance.tracker.previous('answer'):
             post_answer.delay(instance.slug, instance.answer)
 
-    if instance.tags != instance.tracker.previous('tags') and instance.tracker.previous('tags') is not None:
+    if edited(instance, 'tags'):
         post_update.delay(instance.slug, 'tags', instance.tags)
 
-    if instance.note != instance.tracker.previous('note') and instance.tracker.previous('note') is not None:
+    if edited(instance, 'note'):
         post_update.delay(instance.slug, 'notes', instance.note)
 
-    if instance.hunt_url != instance.tracker.previous('hunt_url') and instance.tracker.previous('hunt_url') is not None:
+    if edited(instance, 'hunt_url'):
         update_puzzle_link.delay(instance.slug, instance.tracker.previous('hunt_url'), instance.hunt_url)
+
+
+def edited(instance, name):
+    """Whether this save changes the field on an existing puzzle (a new one has nothing to change from)."""
+    return not instance._state.adding and getattr(instance, name) != instance.tracker.previous(name)
 
 
 @receiver(post_save, sender=Round)
