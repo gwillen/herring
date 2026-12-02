@@ -74,6 +74,15 @@ Checked 2026-10-05 by running the unmodified repo: `docker compose up` (python:3
 - Dev helpers in `scripts/dev/` (dashboard login, apply a setup plan, save Settings, compare a snapshot with a live server, enrich a test server); see their headers.
 - Discord test server: README "Using a test Discord server" (separate bot app; config in `.env`, which Claude must not read). `scripts/test.sh` and `scripts/ui-test.sh` force integrations off regardless of `.env`.
 
+## Redis connection count (measured 2026-12-02)
+
+Staging's Redis plan allows 20 clients and was at 18; one dashboard load failed with "Error 8 connecting ... UNEXPECTED_EOF" (TLS handshake cut off, consistent with the limit). Measured on a local stack (`CLIENT LIST` matched to processes via /proc): each process keeps the connections it has used open, and most Herring processes now use at least one, so the count is set by the number of processes, not by traffic.
+- Celery worker parent (with `-E --beat`): 12 connections: broker BRPOP, pidbox and gossip PSUBSCRIBEs, event/heartbeat PUBLISHes, fanout SADDs, RedBeat, log buffer.
+- Each Celery child: at least 1 (the log-level refresher thread's GET, every 10 s), up to ~4 after using the broker producer, result backend, redis_state. Children = CPU count unless `--concurrency` is set; Heroku dynos report several CPUs.
+- Each gunicorn worker: ~5 (log buffer, redis_state, dashboard logs: three separate pools; broker producer; ping).
+- Before Oct 2026 there was no log buffer/refresher, so idle children had no connections: that's most of the increase.
+- Nothing uses Celery remote control or task events (no Flower), so `-E`, gossip, mingle, heartbeat and remote control only cost connections. The Discord listener occupies one Celery child indefinitely on Heroku, so concurrency must be ≥ 2.
+
 ## Host problem: Docker can't run the stacks (found 2026-11-16)
 
 On the dev machine, Ubuntu kernels 7.0.0-41 and later (here 7.0.0-42; 7.0.0-43 reportedly the same) with Ubuntu's `kernel.apparmor_restrict_unprivileged_unconfined=1` label container processes `docker-default//&unconfined`. The docker-default profile only allows signals to peer `docker-default`, so processes in a container can't signal each other (`kill` → Permission denied; kernel log: `apparmor="DENIED" operation="signal" ... peer="docker-default//&unconfined"`). The postgres image's `gosu` then spins at 100% CPU with no output, so every compose stack fails with "postgres is unhealthy". The previous boot (7.0.0-30) logged the stacking but didn't deny; reports say 7.0.0-34/-38 are fine.

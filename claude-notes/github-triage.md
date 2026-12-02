@@ -26,8 +26,9 @@ New requirements from the issues:
 ## Proposed GitHub updates (each needs the user's OK)
 
 The user merged the 2026-11 work to master and deployed it to staging (2026-12-02).
-- **Closed as completed 2026-12-02** (with the user's OK): #99, #96, #49, #73, #88, #40.
-- Still open, pending: #102, #41, #100, #98 (done, but not yet seen working on a live Discord server); #34 (collapse-all suggestion not done); #103 (tag-based; a status field is redesign); #93 ("unlocked" vs "open" not distinguished); #69, #67 (done in a way that may not match what the filer meant).
+- **Closed as completed 2026-12-02** (with the user's OK): #99, #96, #49, #73, #88, #40; then #93 (user: "unlocked" = total), #33, #94, #23; PRs #95 and #97 closed with "Done in <sha>" comments.
+- User tested on staging (2026-12-02): #102, #41, #100 work (not closed yet: user didn't say to). #98 had a bug (blank links stored as NULL), fixed in the next commit; needs a retest.
+- #34: user asked for expand all / collapse all (added 2026-12-02). #67: user will adjust compact mode later; column headings now stay visible. #103, #69: left alone for now.
 - Close as done earlier: #33 (Discord log channel removed, 2026-10); #94 (Procfile.dev `--no-restart-on-command-exit`); #23 (done per Zahariel, 2024).
 - Close as obsolete: #16 (README rewritten), #26 (README and dashboard give the invite link); probably #28, #68, #70 (per-puzzle voice channels off).
 - PRs: #97 and #95, superseded by the fixes above (credit dgulotta); #81 keep as reference or close pointing at #101.
