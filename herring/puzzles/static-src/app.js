@@ -57,6 +57,8 @@ class Page extends React.Component {
             />
             <NavHeaderComponent rounds={ this.state.rounds }
                                 settings={ this.state.settings }
+                                uiSettings={ this.state.uiSettings }
+                                updateUiSetting={ this.updateUiSetting }
             />
             <RoundsComponent rounds={ this.state.rounds }
                              changeMade={ this.loadDataFromServer }

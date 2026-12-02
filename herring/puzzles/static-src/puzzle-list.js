@@ -48,6 +48,15 @@ export function isRoundShown(round, roundDisplay) {
     return saved && saved.allSolved === allSolved(round) ? saved.shown : !allSolved(round);
 }
 
+function manualChoice(round, shown) {
+    return { shown, allSolved: allSolved(round) };
+}
+
 export function toggleRoundShown(roundDisplay, round) {
-    return { ...roundDisplay, [round.id]: { shown: !isRoundShown(round, roundDisplay), allSolved: allSolved(round) } };
+    return { ...roundDisplay, [round.id]: manualChoice(round, !isRoundShown(round, roundDisplay)) };
+}
+
+// Expand all / collapse all: the same as toggling each round by hand.
+export function setAllRoundsShown(roundDisplay, rounds, shown) {
+    return { ...roundDisplay, ...Object.fromEntries(rounds.map(round => [round.id, manualChoice(round, shown)])) };
 }

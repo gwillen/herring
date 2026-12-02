@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    isRoundShown, puzzleMatches, puzzleTags, solveCounts, tagChoices, toggleRoundShown,
+    isRoundShown, puzzleMatches, puzzleTags, setAllRoundsShown, solveCounts, tagChoices, toggleRoundShown,
 } from './puzzle-list.js';
 
 const puzzle = (fields) => ({ name: 'P', answer: '', tags: '', is_meta: false, ...fields });
@@ -50,6 +50,14 @@ test('a manual toggle holds until the round becomes (un)solved', () => {
     const collapsed = toggleRoundShown({}, withNewPuzzle);
     assert.equal(isRoundShown(withNewPuzzle, collapsed), false);
     assert.equal(isRoundShown(round(1, puzzle({ answer: 'A' }), puzzle({ answer: 'B' })), collapsed), false);
+});
+
+test('expand all / collapse all apply to every round, like manual toggles', () => {
+    const rounds = [round(1, puzzle({ answer: 'A' })), round(2, puzzle({}))];
+    const expanded = setAllRoundsShown({}, rounds, true);
+    assert.deepEqual(rounds.map(r => isRoundShown(r, expanded)), [true, true]);
+    const collapsed = setAllRoundsShown(expanded, rounds, false);
+    assert.deepEqual(rounds.map(r => isRoundShown(r, collapsed)), [false, false]);
 });
 
 test('an empty round expands when its first puzzle is added (PR #95)', () => {

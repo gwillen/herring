@@ -280,8 +280,13 @@ button, a.button, input[type=submit] {
 	padding-right: @stdpadding;
 }
 
-.solve-summary {
+.solve-summary, .round-buttons {
 	margin-left: @stdpadding * 2;
+}
+
+.round-buttons button {
+	margin-right: 4px;
+	font-size: 85%;
 }
 
 .activity-hint {
@@ -528,7 +533,7 @@ div.editable > span {
 }
 
 // Compact mode (a UI setting; Page puts the class on <body>): less vertical
-// space everywhere, column headings hidden, alternate rows shaded instead.
+// space everywhere, alternate unsolved rows shaded.
 body.compact {
 	.header h1 {
 		font-size: 22px;
@@ -559,10 +564,6 @@ body.compact {
 				font-size: 13px;
 			}
 		}
-	}
-
-	.row.legend {
-		display: none;
 	}
 
 	.puzzle {

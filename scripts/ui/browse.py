@@ -86,7 +86,11 @@ def check_puzzle_list(page):
     check('hand-expanded round stayed expanded after reload',
           page.locator('.puzzle', has_text='Anagram Antics').is_visible()
           and not page.locator('.puzzle', has_text='Knots and Ropes').is_visible())
+    page.click('button:has-text("Expand all")')
+    check('Expand all shows every round', page.locator('.puzzle', has_text='Knots and Ropes').is_visible())
     shot(page, '7-puzzle-list')
+    page.click('button:has-text("Collapse all")')
+    check('Collapse all hides every round', not page.locator('.puzzle', has_text='Anagram Antics').is_visible())
 
 def check_layout(page):
     page.check('text=Compact')

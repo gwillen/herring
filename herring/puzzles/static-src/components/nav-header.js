@@ -2,14 +2,15 @@
 
 import React from 'react';
 import * as Utils from '../utils';
-import { solveCounts } from '../puzzle-list';
+import { setAllRoundsShown, solveCounts } from '../puzzle-list';
 
 // importing these as react/webpack images does NOT work because we don't really have webpack
 // and Django set up to talk to each other
 const discordIcon = '/static/Discord-Logo-Color.png';
 const gappsIcon = '/static/sheets_64dp.png';
 
-export default function NavHeaderComponent({ rounds, settings }) {
+export default function NavHeaderComponent({ rounds, settings, uiSettings, updateUiSetting }) {
+    const showAllRounds = shown => updateUiSetting('round_display', setAllRoundsShown(uiSettings.round_display, rounds, shown));
     var rs,
         roundTags = rounds.map(function(round) {
           var target = '#' + Utils.targetifyRound(round);
@@ -36,6 +37,10 @@ export default function NavHeaderComponent({ rounds, settings }) {
           <div className="col-lg-12">
             <div className="shortcuts">
               Hop to: {rs}
+              <span className="round-buttons">
+                <button onClick={ () => showAllRounds(true) }>Expand all</button>
+                <button onClick={ () => showAllRounds(false) }>Collapse all</button>
+              </span>
               <SolveSummary puzzles={ rounds.flatMap(round => round.puzzle_set) } />
               <span className="hidden-lg activity-hint" title="The Activity column only fits on wide windows">
                 (widen the window to see the Activity column)
