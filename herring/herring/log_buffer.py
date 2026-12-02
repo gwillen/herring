@@ -20,19 +20,13 @@ import threading
 import time
 from functools import cache
 
-from redis import Redis
+from herring.redis_connection import shared_redis
 
 LEVELS_REFRESH_SECONDS = 10
 # After a failure to write to Redis, stop trying for this long (and say so on stderr).
 FAILURE_BACKOFF_SECONDS = 30
 DEFAULT_LEVELS = {'': 'INFO'}  # '' is the root logger
 LEVEL_NAMES = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
-
-
-def redis_from_url(url):
-    # Heroku's Redis uses self-signed certificates (as in puzzles.redis_state).
-    ssl_kwargs = {'ssl_cert_reqs': None} if url.startswith('rediss:') else {}
-    return Redis.from_url(url, **ssl_kwargs)
 
 
 @cache
@@ -70,9 +64,7 @@ class RedisLogHandler(logging.Handler):
 
     @property
     def redis(self):
-        if not hasattr(self, '_redis'):
-            self._redis = redis_from_url(self.redis_url)
-        return self._redis
+        return shared_redis(self.redis_url)
 
     def emit(self, record):
         if getattr(self.local, 'busy', False) or time.time() - self.failed_at < FAILURE_BACKOFF_SECONDS:

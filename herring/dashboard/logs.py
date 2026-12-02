@@ -6,12 +6,12 @@ import json
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from functools import cache
 from itertools import islice
 
 from django.conf import settings
 
-from herring.log_buffer import LEVEL_NAMES, parse_levels, redis_from_url
+from herring.log_buffer import LEVEL_NAMES, parse_levels
+from herring.redis_connection import shared_redis
 
 logger = logging.getLogger(__name__)
 
@@ -22,9 +22,8 @@ MAX_SCANNED = 20000
 LEVEL_VALUES = logging.getLevelNamesMapping()
 
 
-@cache
 def redis():
-    return redis_from_url(settings.REDIS_URL)
+    return shared_redis(settings.REDIS_URL)
 
 
 @dataclass(frozen=True)

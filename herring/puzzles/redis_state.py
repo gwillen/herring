@@ -6,11 +6,10 @@ report here so the web process can show it without connecting to Discord.
 import json
 import logging
 import time
-from functools import cache
-from urllib.parse import urlparse
 
 from django.conf import settings
-from redis import Redis
+
+from herring.redis_connection import shared_redis
 
 logger = logging.getLogger(__name__)
 
@@ -22,17 +21,9 @@ DISCORD_STATUS_TTL_SECONDS = 3 * DISCORD_STATUS_INTERVAL_SECONDS
 LISTENER_HEARTBEAT_KEY = 'herring:discord-listener-heartbeat'
 
 
-@cache
 def redis_client():
-    # Every instance of the Redis object creates its own connection pool,
-    # and Redis connections on Heroku are limited! So sharing this Redis
-    # instance is possibly important. TBH, I have no idea why we run out of
-    # Redis connections so quickly; it's possible this doesn't help at all.
-    ssl_kwargs = {}
-    url = urlparse(settings.REDIS_URL)
-    if url.scheme == "rediss":
-        ssl_kwargs["ssl_cert_reqs"] = None  # allow self-signed certificates
-    return Redis.from_url(settings.REDIS_URL, max_connections=1, **ssl_kwargs)
+    """This process's shared Redis client (see herring.redis_connection)."""
+    return shared_redis(settings.REDIS_URL)
 
 
 def record_listener_heartbeat(connected, process):

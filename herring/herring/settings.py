@@ -179,8 +179,17 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_RESULT_EXPIRES = 600
 if REDIS_URL.startswith('rediss:'):
-    # Same as puzzles.redis_state.redis_client: Heroku's Redis uses self-signed certificates.
+    # Same as herring.redis_connection: Heroku's Redis uses self-signed certificates.
     CELERY_REDIS_BACKEND_USE_SSL = {'ssl_cert_reqs': ssl.CERT_NONE}
+
+# Worker child processes. One runs the Discord listener for as long as it's connected (see
+# tasks.check_connection_to_messaging); the rest run tasks, whose throughput is set by their
+# rate limits rather than by this. Each process holds its own Redis connections and memory;
+# without this, Celery starts one per CPU the dyno reports (8 on Heroku).
+CELERY_WORKER_CONCURRENCY = env.int('CELERY_CONCURRENCY', default=4)
+# Nothing uses remote control (celery inspect/control, revoke, ...), and it costs Redis
+# connections. Procfile's worker flags turn off the other cluster features for the same reason.
+CELERY_WORKER_ENABLE_REMOTE_CONTROL = False
 
 CELERY_BEAT_SCHEDULE = {}
 
