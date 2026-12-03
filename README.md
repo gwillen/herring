@@ -51,7 +51,7 @@ Slash commands are registered with Discord automatically when the listener bot s
 
 ### Admin dashboard and logs
 
-Staff users (e.g. the `admin` superuser) get an "Admin dashboard" link in the menu, at `/dashboard/`. It shows the running version and integration status, and a log viewer: every process (web, Celery workers, Discord bot) writes its log records into a capped Redis stream (`LOG_BUFFER_ENTRIES`, default 20000 entries), which the viewer filters by level, logger, process and text, with a live tail. The capture levels per logger (down to DEBUG) are set on that page and take effect in every process within about 10 seconds. The console log stays at `LOG_LEVEL` (default INFO).
+Staff users (e.g. the `admin` superuser) get an "Admin dashboard" link in the menu, at `/dashboard/`. It shows the running version and integration status, and a log viewer: every process (web, Celery workers, Discord bot) writes its log records into a capped Redis stream (`LOG_BUFFER_ENTRIES`, default 20000 entries), which the viewer filters by level, logger, process and text, with a live tail. The capture levels per logger (down to DEBUG) are set on that page and take effect in every process within about 10 seconds. The console log stays at `LOG_LEVEL` (default INFO). `LOG_BUFFER=0` turns the capture off completely: no process writes logs to Redis or opens a Redis connection for it, runtime log levels aren't applied, and the Logs page says it's off.
 
 On Heroku, the Redis plan's memory limit bounds the buffer: 20000 entries is roughly 5–10 MB, more with long tracebacks. Lower `LOG_BUFFER_ENTRIES` for a small plan.
 

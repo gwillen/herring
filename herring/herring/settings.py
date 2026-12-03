@@ -255,6 +255,11 @@ HERRING_SOLVERTOOLS_URL = env.get_value('SOLVERTOOLS_URL', default="http://irepr
 HERRING_LOG_STREAM_KEY = 'herring:logs'
 HERRING_LOG_LEVELS_KEY = 'herring:log-levels'
 HERRING_LOG_BUFFER_ENTRIES = env.int('LOG_BUFFER_ENTRIES', default=20000)
+# LOG_BUFFER=0 turns log capture off completely: the Redis handler isn't even created (so no
+# process opens a Redis connection for logging), runtime log levels aren't applied, and the
+# dashboard's log pages say it's off. Logs still go to the console (heroku logs).
+HERRING_LOG_BUFFER = env.bool('LOG_BUFFER', default=True)
+LOG_HANDLERS = ['console', 'buffer'] if HERRING_LOG_BUFFER else ['console']
 
 # https://docs.djangoproject.com/en/5.2/topics/logging/
 LOGGING = {
@@ -267,22 +272,22 @@ LOGGING = {
             # The console stays at LOG_LEVEL even when the dashboard turns on DEBUG capture.
             'level': env.get_value('LOG_LEVEL', default='INFO'),
         },
-        'buffer': {
+        **({'buffer': {
             'class': 'herring.log_buffer.RedisLogHandler',
             'redis_url': REDIS_URL,
             'stream_key': HERRING_LOG_STREAM_KEY,
             'levels_key': HERRING_LOG_LEVELS_KEY,
             'max_entries': HERRING_LOG_BUFFER_ENTRIES,
-        },
+        }} if HERRING_LOG_BUFFER else {}),
     },
     'root': {
-        'handlers': ['console', 'buffer'],
+        'handlers': LOG_HANDLERS,
         # Until a process reads the dashboard's level settings (at its first log record).
         'level': 'INFO',
     },
     'loggers': {
         'django.db.backends': {
-            'handlers': ['console', 'buffer'],
+            'handlers': LOG_HANDLERS,
             'level': env.get_value(
                 'DJANGO_DB_LOG_LEVEL',
                 default='DEBUG' if DEBUG else 'INFO'),

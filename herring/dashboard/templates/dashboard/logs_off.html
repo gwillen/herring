@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<h2>Logs</h2>
+<p>Log capture is off for this deployment (the <code>LOG_BUFFER=0</code> environment variable), so
+  there's nothing to show here, and log levels can't be changed at runtime. Logs still go to each
+  process's console (on Heroku: <code>heroku logs</code>).</p>
+{% endblock %}

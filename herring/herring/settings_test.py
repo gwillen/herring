@@ -32,4 +32,5 @@ import copy  # noqa: E402
 HERRING_LOG_STREAM_KEY = 'herring-test:logs'
 HERRING_LOG_LEVELS_KEY = 'herring-test:log-levels'
 LOGGING = copy.deepcopy(LOGGING)  # noqa: F405
-LOGGING['handlers']['buffer'].update(stream_key=HERRING_LOG_STREAM_KEY, levels_key=HERRING_LOG_LEVELS_KEY)
+if HERRING_LOG_BUFFER:  # noqa: F405 (LOG_BUFFER=0 leaves the handler out)
+    LOGGING['handlers']['buffer'].update(stream_key=HERRING_LOG_STREAM_KEY, levels_key=HERRING_LOG_LEVELS_KEY)

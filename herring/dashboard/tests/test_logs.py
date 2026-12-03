@@ -1,4 +1,7 @@
 import logging
+import os
+import subprocess
+import sys
 from unittest import mock
 
 from django.conf import settings
@@ -131,3 +134,25 @@ class DiscordStatusDisplayTests(TestCase):
         page = self.client.get('/dashboard/')
         self.assertContains(page, 'connected')
         self.assertContains(page, 'dyno worker 7')
+
+
+@override_settings(HERRING_LOG_BUFFER=False)
+class LogBufferOffTests(TestCase):
+    def setUp(self):
+        self.client.force_login(make_superuser())
+
+    def test_pages_say_capture_is_off_without_touching_redis(self):
+        with mock.patch.object(logs, 'redis', side_effect=AssertionError('read Redis')):
+            self.assertContains(self.client.get('/dashboard/'), 'LOG_BUFFER=0')
+            self.assertContains(self.client.get('/dashboard/logs/'), 'Log capture is off', status_code=404)
+            self.assertEqual(self.client.post('/dashboard/logs/levels/', {}).status_code, 404)
+
+    def test_no_redis_handler_is_created(self):
+        # Settings are read at startup, so check a fresh process started with LOG_BUFFER=0.
+        code = ("import django, logging; django.setup(); "
+                "print([type(h).__name__ for name in ('', 'django.db.backends') for h in logging.getLogger(name or None).handlers])")
+        env = {**os.environ, 'LOG_BUFFER': '0', 'PYTHONPATH': os.pathsep.join(sys.path)}
+        result = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('StreamHandler', result.stdout)
+        self.assertNotIn('RedisLogHandler', result.stdout)

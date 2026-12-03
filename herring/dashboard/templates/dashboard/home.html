@@ -21,8 +21,12 @@
       It starts within about a minute of a worker starting (or of Discord being switched on); if it doesn't, see the logs.{% endif %}
   </td></tr>
   <tr><th>Google Sheets</th><td>{% if site.gapps_enabled %}on{% else %}off{% endif %}</td></tr>
+  {% if log_buffer %}
   <tr><th>Log buffer</th><td>{{ log_entries }} entries (keeps about {{ log_capacity }})</td></tr>
   <tr><th>Log levels</th><td>{% for name, level in log_levels %}<code>{{ name|default:"(root)" }}</code>: {{ level }}{% if not forloop.last %}, {% endif %}{% endfor %}
     &mdash; <a href="{% url 'dashboard:logs' %}#levels">change</a></td></tr>
+  {% else %}
+  <tr><th>Log buffer</th><td>off (<code>LOG_BUFFER=0</code>): logs go only to the console</td></tr>
+  {% endif %}
 </table>
 {% endblock %}

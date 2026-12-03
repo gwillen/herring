@@ -5,6 +5,7 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 import json
 import logging
+from functools import wraps
 
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,9 +32,10 @@ def home(request):
         'site': site_settings.current(),
         'heartbeat': listener_heartbeat(),
         'heartbeat_limit': redis_state.DISCORD_STATUS_TTL_SECONDS,
-        'log_entries': logs.buffer_size(),
+        'log_buffer': settings.HERRING_LOG_BUFFER,
+        'log_entries': logs.buffer_size() if settings.HERRING_LOG_BUFFER else None,
         'log_capacity': settings.HERRING_LOG_BUFFER_ENTRIES,
-        'log_levels': sorted(logs.current_levels().items()),
+        'log_levels': sorted(logs.current_levels().items()) if settings.HERRING_LOG_BUFFER else [],
         'unapplied_migrations': unapplied_migrations(),
     }
     return render(request, 'dashboard/home.html', context)
@@ -46,7 +48,18 @@ def unapplied_migrations():
             for migration, backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())]
 
 
+def requires_log_buffer(view):
+    """With log capture off (LOG_BUFFER=0), the log pages say so instead of reading Redis."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not settings.HERRING_LOG_BUFFER:
+            return render(request, 'dashboard/logs_off.html', status=404)
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
 @staff_member_required
+@requires_log_buffer
 def logs_page(request):
     log_filter = logs.LogFilter.from_query(request.GET)
     context = {
@@ -60,6 +73,7 @@ def logs_page(request):
 
 
 @staff_member_required
+@requires_log_buffer
 def log_entries(request):
     """JSON for the log page's live tail (?after=<id>) and 'older' button (?before=<id>)."""
     entries = logs.read_entries(logs.LogFilter.from_query(request.GET), before=request.GET.get('before'),
@@ -70,6 +84,7 @@ def log_entries(request):
 
 @staff_member_required
 @require_POST
+@requires_log_buffer
 def save_log_levels(request):
     names, levels = request.POST.getlist('logger'), request.POST.getlist('level')
     logs.save_levels(dict(zip(names, levels)))
