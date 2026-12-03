@@ -67,6 +67,9 @@ class RedisLogHandler(logging.Handler):
         return shared_redis(self.redis_url)
 
     def emit(self, record):
+        # Failures go to stderr, never back through logging, and pause writes for
+        # FAILURE_BACKOFF_SECONDS. A Redis that stops answering still blocks the caller (and, via
+        # logging's handler lock, every thread that logs) for up to redis_connection.TIMEOUT_SECONDS.
         if getattr(self.local, 'busy', False) or time.time() - self.failed_at < FAILURE_BACKOFF_SECONDS:
             return
         self.local.busy = True

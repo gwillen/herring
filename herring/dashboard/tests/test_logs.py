@@ -68,6 +68,12 @@ class LogBufferTests(TestCase):
         self.assertEqual(handler.applied_levels, {'': 'INFO', 'herring.test.verbose': 'DEBUG'})
         self.assertEqual(logging.getLogger('herring.test.verbose').level, logging.DEBUG)
 
+    def test_redis_client_has_timeouts(self):
+        # Without them, an unresponsive Redis would stall every thread that logs (see redis_connection).
+        from herring.redis_connection import TIMEOUT_SECONDS, shared_redis
+        kwargs = shared_redis('redis://nonexistent-host:6379/0').connection_pool.connection_kwargs
+        self.assertEqual((kwargs['socket_connect_timeout'], kwargs['socket_timeout']), (TIMEOUT_SECONDS, TIMEOUT_SECONDS))
+
     def test_redis_failure_does_not_raise(self):
         handler = log_buffer.RedisLogHandler('redis://nonexistent-host:6379/0', 'k', 'l', 10)
         with mock.patch('sys.stderr'):
